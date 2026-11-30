@@ -10,7 +10,17 @@ spring:
     driver-class-name: ${DB_DRIVER:org.h2.Driver}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080/realms/smartcommerce}
+app:
+  security:
+    enabled: ${SECURITY_ENABLED:false}
 management:
   endpoints:
     web:
