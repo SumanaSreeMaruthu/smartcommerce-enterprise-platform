@@ -33,6 +33,13 @@ services:
       test: ["CMD-SHELL","/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
       interval: 10s
       retries: 15
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      retries: 10
   catalog:
     build: {context: .,args: {MODULE: catalog-service}}
     ports: ["8081:8081"]
@@ -53,8 +60,11 @@ services:
   cart:
     build: {context: .,args: {MODULE: cart-service}}
     ports: ["8083:8083"]
-    environment: *database
-    depends_on: {postgres: {condition: service_healthy}}
+    environment:
+      <<: *database
+      DB_URL: jdbc:postgresql://postgres:5432/cart
+      REDIS_HOST: redis
+    depends_on: {postgres: {condition: service_healthy},redis: {condition: service_healthy}}
   order:
     build: {context: .,args: {MODULE: order-service}}
     ports: ["8084:8084"]
